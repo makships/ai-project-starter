@@ -137,14 +137,16 @@ If you install Codex after the kit, run `./install.sh` again to get the copy.
 - The scaffold script and the diagram engine are ordinary programs. They work with any tool, or with none.
 - The three hooks run only in Claude Code. In other tools, rules 3 and 4 are yours to follow by hand.
 
+## How to work with it
+
+Two short pages go with the kit:
+
+- [Session workflow](docs/SESSION-WORKFLOW.md): the steps of a working session in any tool, from stating the goal to closing the session, with what to say at each step.
+- [Method overview](docs/METHOD.md): the principles behind the kit, where each one is applied, and how to review the rules when a new model is released.
+
 ## Why so few rules
 
-This kit is cut down from a much larger personal setup. Two things learned there shaped it:
-
-- Every instruction a tool loads has a standing cost, and most of the value came from a handful of habits.
-- Adding more rules made the output worse, not better. So each rule here carries its reason, and each check carries the condition for removing it.
-
-The distinction that matters is craft versus ceremony. Craft catches a mistake every time you change something (verify, keep secrets out, one canonical copy). Ceremony runs on a schedule whether or not it helps. This kit keeps the craft.
+This kit is reduced from a much larger personal setup. Every instruction a tool loads has a standing cost, and adding more rules made the output worse, so each rule here carries its reason and each check carries the condition for removing it. The [method overview](docs/METHOD.md) explains the principles.
 
 ## Words used here
 
