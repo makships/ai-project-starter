@@ -15,10 +15,19 @@ CONFIRM="${1:-}"
 
 step() { printf '\n== %s\n' "$1"; }
 
+# gh must act as the repository's owner. With several accounts signed in, name
+# the one to use: GO_PUBLIC_GH_USER=<account> ci/go-public.sh
+OWNER="${REPO%%/*}"
+if [ "$(gh api user -q .login 2>/dev/null)" != "$OWNER" ]; then
+  GH_TOKEN="$(gh auth token -u "${GO_PUBLIC_GH_USER:-$OWNER}" 2>/dev/null || true)"
+  export GH_TOKEN
+  [ "$(gh api user -q .login 2>/dev/null)" = "$OWNER" ] || {
+    echo "gh is not signed in as $OWNER. Run: gh auth login, or set GO_PUBLIC_GH_USER."; exit 1; }
+fi
+
 step "Working tree is clean and pushed"
 [ -z "$(git status --porcelain)" ] || { echo "uncommitted changes; commit first"; exit 1; }
-git fetch -q origin
-[ "$(git rev-parse HEAD)" = "$(git rev-parse '@{u}')" ] || { echo "local and remote differ; push first"; exit 1; }
+[ "$(git rev-parse HEAD)" = "$(gh api "repos/$REPO/commits/$(git rev-parse --abbrev-ref HEAD)" -q .sha)" ] || { echo "local and remote differ; push first"; exit 1; }
 echo ok
 
 step "Scrub check on the files"
