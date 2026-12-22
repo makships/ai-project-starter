@@ -65,8 +65,8 @@ You get this:
 
 | Path | What goes there |
 |---|---|
-| `CLAUDE.md` | The project's instructions. Your tool reads it at the start of every session. |
-| `AGENTS.md` | A pointer to the same instructions for Codex, Cursor and other tools. |
+| `AGENTS.md` | The project's instructions. Claude Code, Cursor and Codex all look for this file at the start of a session. |
+| `CLAUDE.md` | One line that points Claude Code at `AGENTS.md`, so there is a single copy to edit. |
 | `docs/` | The canonical notes and decisions, updated in place. `docs/SESSION-LOG.md` is the running log. |
 | `outputs/` | Generated deliverables, named `Name-YYYY-MM-DD.ext`. |
 | `archive/` | Anything superseded. Move it here instead of deleting it. |
@@ -75,7 +75,7 @@ You get this:
 
 ## The five rules
 
-They are in every project's `CLAUDE.md`, each with its reason.
+They are in every project's `AGENTS.md`, each with its reason.
 
 1. **One canonical copy, many renders.** A fact lives once in `docs/`.
 2. **Verify before you say done.** Run it, and trust a check only after you have seen it fail once.
@@ -122,10 +122,10 @@ Copy the example layout into your project, change the cards, and render again. T
 
 ## Codex and Cursor
 
-Not yet tested in either tool. What they are designed to get from the same files:
+One file, `AGENTS.md`, carries the project's instructions for every tool. Tried so far: Claude Code and Cursor each loaded it by themselves at the start of a session. Codex is designed to read the same file and has not been tried. The skills have not been tried outside Claude Code.
 
 - The scaffold script and the diagram engine are ordinary programs. They work with any tool, or with none.
-- Each project's `AGENTS.md` tells the tool to read `CLAUDE.md` and the skill files, which are plain Markdown.
+- `AGENTS.md` tells the tool where the skill files are; they are plain Markdown.
 - The three hooks run only in Claude Code. In other tools, rules 3 and 4 are yours to follow by hand.
 
 ## Why so few rules

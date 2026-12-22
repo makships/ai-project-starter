@@ -105,15 +105,18 @@ case "$ERR" in *tracked.txt*stash*|*tracked.txt*) echo "PASS discard: message li
 
 # --- session_context ---
 PROJ="$TMP/proj"; mkdir -p "$PROJ/docs" "$TMP/bare"
-printf '# Demo Project\n\nbody\n' > "$PROJ/CLAUDE.md"
+printf '# Demo Project\n\nbody\n' > "$PROJ/AGENTS.md"; printf '@AGENTS.md\n' > "$PROJ/CLAUDE.md"
 { printf '# Log\n\n## 2026-01-02 newest\nline a\n\n## 2025-12-01 older\nold line\n'; } > "$PROJ/docs/SESSION-LOG.md"
 OUT="$(printf '%s' "{\"cwd\":\"$PROJ\"}" | python3 "$H/session_context.py")"; CODE=$?
 [ "$CODE" = 0 ] && echo "PASS session: exits 0" || { echo "FAIL session: exit $CODE"; FAILS=$((FAILS+1)); }
 case "$OUT" in *"Demo Project"*"newest"*) echo "PASS session: prints title and newest entry";; *) echo "FAIL session: title/entry missing"; FAILS=$((FAILS+1));; esac
 case "$OUT" in *"older"*) echo "FAIL session: printed older entry"; FAILS=$((FAILS+1));; *) echo "PASS session: omits older entries";; esac
 OUT="$(printf '%s' "{\"cwd\":\"$TMP/bare\"}" | python3 "$H/session_context.py")"
-case "$OUT" in *new-project*) echo "PASS session: suggests new-project skill without CLAUDE.md";; *) echo "FAIL session: no suggestion"; FAILS=$((FAILS+1));; esac
-{ printf '# Big\n'; } > "$PROJ/CLAUDE.md"
+case "$OUT" in *new-project*) echo "PASS session: suggests new-project skill without AGENTS.md";; *) echo "FAIL session: no suggestion"; FAILS=$((FAILS+1));; esac
+OLD="$TMP/oldproj"; mkdir -p "$OLD"; printf '# Older Layout\n' > "$OLD/CLAUDE.md"
+OUT="$(printf '%s' "{\"cwd\":\"$OLD\"}" | python3 "$H/session_context.py")"
+case "$OUT" in *"Older Layout"*) echo "PASS session: older project with only CLAUDE.md still gets its title";; *) echo "FAIL session: older layout title missing"; FAILS=$((FAILS+1));; esac
+{ printf '# Big\n'; } > "$PROJ/AGENTS.md"
 { printf '## e\n'; for i in $(seq 1 100); do echo "line $i"; done; } > "$PROJ/docs/SESSION-LOG.md"
 N="$(printf '%s' "{\"cwd\":\"$PROJ\"}" | python3 "$H/session_context.py" | wc -l | tr -d ' ')"
 [ "$N" -le 40 ] && echo "PASS session: output capped ($N lines)" || { echo "FAIL session: $N lines"; FAILS=$((FAILS+1)); }

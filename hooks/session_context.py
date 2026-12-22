@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """SessionStart: print a short project briefing. Advisory, never blocks.
 
-If the working directory has a CLAUDE.md, prints the project title (first
+If the working directory has an AGENTS.md (or, in an older project, only a
+CLAUDE.md), prints the project title (first
 `# ` line), the newest entry of docs/SESSION-LOG.md (first `## ` line to the
-next, at most 25 lines) and a one-line count of changed files. With no
-CLAUDE.md it prints one line suggesting the new-project skill. At most 40
+next, at most 25 lines) and a one-line count of changed files. With neither
+file it prints one line suggesting the new-project skill. At most 40
 lines of output.
 
 Why: a fresh session starts warm instead of cold, with no need to re-explain
@@ -54,11 +55,12 @@ def main():
         except Exception:
             data = {}
         cwd = data.get("cwd") or os.getcwd()
-        claude_md = os.path.join(cwd, "CLAUDE.md")
+        names = [os.path.join(cwd, n) for n in ("AGENTS.md", "CLAUDE.md")]
+        claude_md = next((p for p in names if os.path.isfile(p)), None)
         out = []
-        if not os.path.isfile(claude_md):
+        if claude_md is None:
             out.append(
-                "No CLAUDE.md here. To start a project with one, ask for the new-project skill."
+                "No AGENTS.md here. To start a project with one, ask for the new-project skill."
             )
         else:
             title = next((ln[2:].strip() for ln in read_lines(claude_md) if ln.startswith("# ")), "")
