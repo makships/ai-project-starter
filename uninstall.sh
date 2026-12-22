@@ -28,15 +28,17 @@ fi
 [ "$DRY" = 1 ] && say "Dry run: nothing will be removed."
 
 # Skills carrying the kit's marker file.
-if [ -d "$CLAUDE/skills" ]; then
-  for dir in "$CLAUDE"/skills/*/; do
+# The second folder is the copy made for Codex.
+for skills_home in "$CLAUDE/skills" "$HOME/.agents/skills"; do
+  [ -d "$skills_home" ] || continue
+  for dir in "$skills_home"/*/; do
     [ -d "$dir" ] || continue
     if [ -f "$dir/.starter-kit" ]; then
-      say "remove skills/$(basename "$dir")"
+      say "remove $dir"
       [ "$DRY" = 1 ] || rm -rf "${dir:?}"
     fi
   done
-fi
+done
 
 for d in "$CLAUDE/hooks/starter" "$CLAUDE/starter-kit"; do
   if [ -d "$d" ]; then

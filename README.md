@@ -33,7 +33,7 @@ git clone https://github.com/makships/ai-project-starter.git
 cd ai-project-starter && ./install.sh
 ```
 
-The installer copies files into the `.claude` folder in your home directory. It does not overwrite anything you already have there: an existing skill with the same name is skipped, your own `CLAUDE.md` is never touched, and your settings file is backed up before three lines are added to it. To see what it would do without changing anything, run `./install.sh --dry-run`. To remove the kit, run `./uninstall.sh`.
+The installer copies files into the `.claude` folder in your home directory, and, if you use Codex, the four skills into `.agents/skills` as well. It does not overwrite anything you already have there: an existing skill with the same name is skipped, your own `CLAUDE.md` is never touched, and your settings file is backed up before three lines are added to it. To see what it would do without changing anything, run `./install.sh --dry-run`. To remove the kit, run `./uninstall.sh`.
 
 ## Update
 
@@ -122,10 +122,19 @@ Copy the example layout into your project, change the cards, and render again. T
 
 ## Codex and Cursor
 
-One file, `AGENTS.md`, carries the project's instructions for every tool. Tried so far: Claude Code and Cursor each loaded it by themselves at the start of a session. Codex is designed to read the same file and has not been tried. The skills have not been tried outside Claude Code.
+One file, `AGENTS.md`, carries the project's instructions for every tool. Tried so far: Claude Code and Cursor each loaded it by themselves at the start of a session. Codex is designed to read the same file; that has not been tried.
+
+The skills reach each tool like this:
+
+| Tool | Where it finds the kit's skills | Tried |
+|---|---|---|
+| Claude Code | `.claude/skills` in your home folder | Yes |
+| Cursor | The same folder; it reads Claude Code's skills | Yes, it listed a skill from that folder |
+| Codex | `.agents/skills` in your home folder. The installer copies the skills there when it finds Codex's own `.codex` folder | Codex listed a skill from that folder; the kit's own copy has not been tried in a Codex session |
+
+If you install Codex after the kit, run `./install.sh` again to get the copy.
 
 - The scaffold script and the diagram engine are ordinary programs. They work with any tool, or with none.
-- `AGENTS.md` tells the tool where the skill files are; they are plain Markdown.
 - The three hooks run only in Claude Code. In other tools, rules 3 and 4 are yours to follow by hand.
 
 ## Why so few rules
