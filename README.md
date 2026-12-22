@@ -7,7 +7,7 @@ It is deliberately small: four skills, three hooks, one template. Install takes 
 ## What you need
 
 - macOS, Linux or Windows, with `git` and Python 3. On Windows, run the commands below in Git Bash (it comes with Git for Windows) or in WSL.
-- An AI coding tool. The kit is built for Claude Code and also works with Codex and Cursor (see below).
+- An AI coding tool. The kit is built for and tested in Claude Code. It is designed to be usable from Codex and Cursor too, but that has not been tested yet (see below).
 - Optional: Node.js and Google Chrome, only if you want to draw diagrams.
 
 ## Install
@@ -96,6 +96,8 @@ node ~/.claude/skills/arch-diagram/render.mjs ~/.claude/skills/arch-diagram/exam
 Copy the example layout into your project, change the cards, and render again. The same engine draws process flows.
 
 ## Codex and Cursor
+
+Not yet tested in either tool. What they are designed to get from the same files:
 
 - The scaffold script and the diagram engine are ordinary programs. They work with any tool, or with none.
 - Each project's `AGENTS.md` tells the tool to read `CLAUDE.md` and the skill files, which are plain Markdown.
