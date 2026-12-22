@@ -19,7 +19,7 @@ jobs:
         run: python3 ci/scrub_check.py
       - name: Shell and Python syntax
         run: |
-          bash -n install.sh uninstall.sh scripts/new-project.sh tests/*.sh
+          bash -n install.sh uninstall.sh scripts/new-project.sh tests/*.sh ci/*.sh
           python3 -m py_compile hooks/*.py ci/*.py
       - name: Hook tests
         run: bash tests/test_hooks.sh

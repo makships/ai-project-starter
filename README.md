@@ -13,7 +13,7 @@ It is deliberately small: four skills, three hooks, one template. Install takes 
 ## Install
 
 ```bash
-git clone <this repo's address> ai-project-starter
+git clone https://github.com/makships/ai-project-starter.git
 ```
 
 ```bash
@@ -126,6 +126,8 @@ Technology logos in `skills/arch-diagram/logos/` are from Simple Icons (CC0); th
 ```bash
 python3 ci/scrub_check.py && bash tests/test_hooks.sh && bash tests/test_install.sh
 ```
+
+Before the repository is made public, `ci/go-public.sh` runs these checks on the files and on the whole git history, and changes nothing unless you add `--confirm`.
 
 The scrub check fails on any home path or denied name. Denied names are stored as hashes; add one with `python3 ci/scrub_check.py --add "name"`.
 
