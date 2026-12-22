@@ -6,7 +6,7 @@ It is deliberately small: four skills, three hooks, one template. Install takes 
 
 ## What you need
 
-- A Mac or Linux machine with `git` and `python3` (both come with most systems).
+- macOS, Linux or Windows, with `git` and Python 3. On Windows, run the commands below in Git Bash (it comes with Git for Windows) or in WSL.
 - An AI coding tool. The kit is built for Claude Code and also works with Codex and Cursor (see below).
 - Optional: Node.js and Google Chrome, only if you want to draw diagrams.
 
@@ -21,6 +21,14 @@ cd ai-project-starter && ./install.sh
 ```
 
 The installer copies files into the `.claude` folder in your home directory. It does not overwrite anything you already have there: an existing skill with the same name is skipped, your own `CLAUDE.md` is never touched, and your settings file is backed up before three lines are added to it. To see what it would do without changing anything, run `./install.sh --dry-run`. To remove the kit, run `./uninstall.sh`.
+
+## Which systems this has been tried on
+
+| System | Status |
+|---|---|
+| macOS | Tested: install, scaffold, diagrams, and the hooks in a live Claude Code session. |
+| Linux | Tested by the automated checks on every change (install, hooks, diagram render). |
+| Windows | Written for, not yet tried on a real machine. The installer finds Python as `python3` or `python`, and the scripts need Git Bash or WSL. If something breaks, please open an issue. |
 
 ## Start your first project
 
@@ -60,7 +68,7 @@ They are in every project's `CLAUDE.md`, each with its reason.
 |---|---|---|
 | `new-project` | "start a new project" | Creates the folders and files above. |
 | `wrap-up` | "wrap up" | Adds Shipped / Ideas / Decisions / Next to the session log, so the next session picks up the thread. |
-| `secrets` | anything about an API key or password | Keeps the value in your system keychain or environment, never in a file or the chat. |
+| `secrets` | anything about an API key or password | Keeps the value in an environment variable or your system's credential store (Keychain on macOS, Credential Locker on Windows, Secret Service on Linux), never in a file or the chat. |
 | `arch-diagram` | "draw the architecture" or "draw the process" | Draws a card-and-panel diagram from a layout file, and refuses to render one with overlapping or overflowing text. |
 
 **Hooks** (small checks that run automatically, in Claude Code only):

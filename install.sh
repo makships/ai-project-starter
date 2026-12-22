@@ -27,7 +27,15 @@ need() {
   fi
 }
 
-need python3
+# Python 3 is "python3" on macOS and Linux and usually "python" on Windows.
+PY=""
+for c in python3 python; do
+  if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys; assert sys.version_info[0] == 3' 2>/dev/null; then PY="$c"; break; fi
+done
+if [ -z "$PY" ]; then
+  say "Missing required tool: Python 3. Install it, then run this again." >&2
+  exit 1
+fi
 need git
 if ! command -v node >/dev/null 2>&1; then
   say "Note: node is not installed. Everything works except diagrams, which need it."
@@ -36,7 +44,7 @@ fi
 [ "$DRY" = 1 ] && say "Dry run: nothing will be written."
 
 # Validate settings.json first, so we abort before copying anything.
-if [ -f "$SETTINGS" ] && ! python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$SETTINGS" 2>/dev/null; then
+if [ -f "$SETTINGS" ] && ! "$PY" -c 'import json,sys; json.load(open(sys.argv[1]))' "$SETTINGS" 2>/dev/null; then
   say "Abort: $SETTINGS is not valid JSON. Fix or move it, then run this again. Nothing was changed." >&2
   exit 1
 fi
@@ -98,12 +106,13 @@ fi
 
 # --- settings.json merge ----------------------------------------------------
 STAMP="$(date +%Y%m%d%H%M%S)"
-python3 - "$SRC/hooks/hooks.json" "$SETTINGS" "$DRY" "$STAMP" <<'PY'
+"$PY" - "$SRC/hooks/hooks.json" "$SETTINGS" "$DRY" "$STAMP" "$PY" <<'PYEOF'
 import json, os, shutil, sys
 
-frag_path, settings_path, dry, stamp = sys.argv[1:5]
+frag_path, settings_path, dry, stamp, py = sys.argv[1:6]
 dry = dry == "1"
-frag = json.load(open(frag_path))
+# The fragment says "python3"; use whichever name this machine has.
+frag = json.loads(open(frag_path).read().replace('"command": "python3 ', '"command": "' + py + ' '))
 exists = os.path.isfile(settings_path)
 settings = json.load(open(settings_path)) if exists else {}
 if not isinstance(settings, dict):
@@ -148,7 +157,7 @@ else:
         f.write("\n")
     os.replace(tmp, settings_path)
     print("settings: added %d hook entr%s" % (added, "y" if added == 1 else "ies"))
-PY
+PYEOF
 
 # --- summary ----------------------------------------------------------------
 say ""

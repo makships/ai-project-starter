@@ -17,8 +17,12 @@ CLAUDE="$HOME/.claude"
 SETTINGS="$CLAUDE/settings.json"
 say() { printf '%s\n' "$*"; }
 
-if ! command -v python3 >/dev/null 2>&1; then
-  say "Missing required tool: python3." >&2
+PY=""
+for c in python3 python; do
+  if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys; assert sys.version_info[0] == 3' 2>/dev/null; then PY="$c"; break; fi
+done
+if [ -z "$PY" ]; then
+  say "Missing required tool: Python 3." >&2
   exit 1
 fi
 [ "$DRY" = 1 ] && say "Dry run: nothing will be removed."
@@ -42,7 +46,7 @@ for d in "$CLAUDE/hooks/starter" "$CLAUDE/starter-kit"; do
 done
 
 STAMP="$(date +%Y%m%d%H%M%S)"
-python3 - "$SETTINGS" "$DRY" "$STAMP" <<'PY'
+"$PY" - "$SETTINGS" "$DRY" "$STAMP" <<'PY'
 import json, os, shutil, sys
 
 path, dry, stamp = sys.argv[1:4]
