@@ -106,7 +106,7 @@ def main():
                 print(
                     "Blocked: this looks like a real secret (" + family + "). "
                     "Keep keys out of files and commands: see the secrets skill "
-                    "(store it in your system keychain or an environment variable"
+                    "(store it in an environment variable or your system's credential store "
                     "and read it at runtime). If this is a false alarm, rerun with "
                     "STARTER_ALLOW_SECRET=1.",
                     file=sys.stderr,
