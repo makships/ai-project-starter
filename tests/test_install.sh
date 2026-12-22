@@ -108,5 +108,16 @@ H5="$TMP/home5"; mkdir -p "$H5/.claude/skills/zz-test-skill"; echo mine > "$H5/.
 HOME="$H5" bash "$REPO/uninstall.sh" > /dev/null 2>&1
 check "unmarked skill survives uninstall" test -f "$H5/.claude/skills/zz-test-skill/SKILL.md"
 
+# Codex copy: only when the home folder shows Codex has been used
+check "no Codex folder, no Codex copy" test ! -e "$H1/.agents"
+H6="$TMP/home6"; mkdir -p "$H6/.codex" "$H6/.agents/skills/zz-mine"; echo mine > "$H6/.agents/skills/zz-mine/SKILL.md"
+HOME="$H6" bash "$REPO/install.sh" > /dev/null 2>&1
+check "Codex copy made" test -f "$H6/.agents/skills/zz-test-skill/SKILL.md"
+check "Codex copy carries marker file" test -f "$H6/.agents/skills/zz-test-skill/.starter-kit"
+check "Claude copy still made alongside" test -f "$H6/.claude/skills/zz-test-skill/SKILL.md"
+HOME="$H6" bash "$REPO/uninstall.sh" > /dev/null 2>&1
+check "Codex copy removed by uninstall" test ! -e "$H6/.agents/skills/zz-test-skill"
+check "user's own Codex skill survives uninstall" test -f "$H6/.agents/skills/zz-mine/SKILL.md"
+
 echo
 if [ "$FAILS" = 0 ]; then echo "ALL CASES PASS"; else echo "$FAILS CASE(S) FAILED"; exit 1; fi

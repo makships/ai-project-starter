@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Install the starter kit into $HOME/.claude. No sudo, no network.
+# Install the starter kit into $HOME/.claude (and the skills into $HOME/.agents/skills
+# when Codex is in use). No sudo, no network.
 # Usage: ./install.sh [--dry-run] [--force]
 set -euo pipefail
 
@@ -54,18 +55,21 @@ SKIPPED=0
 SKIPPED_LIST=""
 
 # --- skills -----------------------------------------------------------------
-if [ -d "$SRC/skills" ]; then
+# Claude Code and Cursor read $HOME/.claude/skills. Codex reads $HOME/.agents/skills,
+# so when Codex is installed the same skills are copied there too.
+copy_skills() { # $1 = the skills folder to install into
+  local skills_home="$1" dir name dest
   for dir in "$SRC"/skills/*/; do
     [ -d "$dir" ] || continue
     name="$(basename "$dir")"
-    dest="$CLAUDE/skills/$name"
+    dest="$skills_home/$name"
     if [ -e "$dest" ] && [ ! -f "$dest/.starter-kit" ] && [ "$FORCE" != 1 ]; then
-      say "skip   skills/$name (already exists; use --force to replace)"
+      say "skip   $dest (already exists; use --force to replace)"
       SKIPPED=$((SKIPPED + 1))
       SKIPPED_LIST="$SKIPPED_LIST $name"
       continue
     fi
-    say "install skills/$name"
+    say "install $dest"
     if [ "$DRY" != 1 ]; then
       rm -rf "${dest:?}"
       mkdir -p "$dest"
@@ -74,6 +78,13 @@ if [ -d "$SRC/skills" ]; then
     fi
     INSTALLED=$((INSTALLED + 1))
   done
+}
+if [ -d "$SRC/skills" ]; then
+  copy_skills "$CLAUDE/skills"
+  if [ -d "$HOME/.codex" ]; then  # Codex makes this folder the first time it runs
+    say "Codex found: the skills are also copied to $HOME/.agents/skills."
+    copy_skills "$HOME/.agents/skills"
+  fi
 fi
 
 # --- hooks ------------------------------------------------------------------
