@@ -11,7 +11,7 @@
 //   --forbid  a file of private names, one per line (never committed); a whole-word match fails the render
 //
 // Vendor a copy of this file (and page.mjs) into a consuming repo so its CI can run the drift test.
-export const ENGINE_VERSION = "1.3.1";
+export const ENGINE_VERSION = "1.3.2";
 
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -427,7 +427,9 @@ export function findBrowser() {
       }
     }
   }
-  for (const app of ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"]) {
+  const pf = [process.env.PROGRAMFILES, process.env["PROGRAMFILES(X86)"], process.env.LOCALAPPDATA].filter(Boolean);
+  const windows = pf.flatMap((d) => [join(d, "Google", "Chrome", "Application", "chrome.exe"), join(d, "Microsoft", "Edge", "Application", "msedge.exe")]);
+  for (const app of ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", ...windows]) {
     if (existsSync(app)) return app;
   }
   return undefined;
