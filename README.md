@@ -122,7 +122,7 @@ Copy the example layout into your project, change the cards, and render again. T
 
 ## Codex and Cursor
 
-One file, `AGENTS.md`, carries the project's instructions for every tool. Tried so far: Claude Code and Cursor each loaded it by themselves at the start of a session. Codex is designed to read the same file; that has not been tried.
+One file, `AGENTS.md`, carries the project's instructions for every tool. Claude Code, Cursor and Codex each loaded it by themselves at the start of a session when tried.
 
 The skills reach each tool like this:
 
