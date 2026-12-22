@@ -8,7 +8,20 @@ It is deliberately small: four skills, three hooks, one template. Install takes 
 
 - macOS, Linux or Windows, with `git` and Python 3. On Windows, run the commands below in Git Bash (it comes with Git for Windows) or in WSL.
 - An AI coding tool. The kit is built for and tested in Claude Code. It is designed to be usable from Codex and Cursor too, but that has not been tested yet (see below).
-- Optional: Node.js and Google Chrome, only if you want to draw diagrams.
+- Optional: Node.js and Google Chrome (or Microsoft Edge on Windows), only if you want to draw diagrams.
+
+New to all of this? Two things to do first:
+
+1. Install Claude Code and sign in: see [claude.com/claude-code](https://claude.com/claude-code).
+2. Tell git who you are, once, so your first commit works:
+
+```bash
+git config --global user.name "Your Name"
+```
+
+```bash
+git config --global user.email "you@example.com"
+```
 
 ## Install
 
@@ -21,6 +34,16 @@ cd ai-project-starter && ./install.sh
 ```
 
 The installer copies files into the `.claude` folder in your home directory. It does not overwrite anything you already have there: an existing skill with the same name is skipped, your own `CLAUDE.md` is never touched, and your settings file is backed up before three lines are added to it. To see what it would do without changing anything, run `./install.sh --dry-run`. To remove the kit, run `./uninstall.sh`.
+
+## Update
+
+The kit changes over time. To get the latest version, run this inside the `ai-project-starter` folder you cloned:
+
+```bash
+git pull && ./install.sh
+```
+
+It refreshes the kit's own files and leaves everything else alone. Projects you already created are not changed.
 
 ## Which systems this has been tried on
 
@@ -78,6 +101,8 @@ They are in every project's `CLAUDE.md`, each with its reason.
 | Secret guard | Blocks a file write or command that contains something shaped like an API key. | `STARTER_ALLOW_SECRET=1` |
 | Discard guard | Blocks `git reset --hard` and similar commands while you have uncommitted work. | `STARTER_ALLOW_DISCARD=1` |
 | Session context | Shows the project name and your last log entry when a session starts. Never blocks. | n/a |
+
+The guards are a safety net, not a guarantee. The secret guard checks what is written to files and typed as commands; it does not stop a key you paste into the chat, or one a command prints on screen. The habit in the secrets skill is what keeps keys safe.
 
 Every skill and hook states why it exists and a `retire_when` condition: the point at which you should delete it.
 
