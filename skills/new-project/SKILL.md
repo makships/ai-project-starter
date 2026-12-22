@@ -15,12 +15,12 @@ description: Creates a new project folder with instructions, a session log and a
    ```
 
    Add `--dir <parent>` to put it somewhere else. The script refuses to write into a folder that already has files, so it cannot overwrite your work.
-3. Open `CLAUDE.md` in the new folder and replace the dated Status line with the real first goal.
+3. Open `AGENTS.md` in the new folder and replace the dated Status line with the real first goal.
 4. Show the user the folder list and offer a first commit: `git add -A && git commit -m "docs: start project"`. Commit only if they say yes.
 
 ## What it creates
 
-`CLAUDE.md` (the project's instructions), `AGENTS.md` (the same pointer for other tools), `README.md`, `.gitignore`, `.env.example`, `docs/SESSION-LOG.md`, and empty `outputs/`, `archive/`, `assets/` and `scripts/` folders. It runs `git init` but makes no commit.
+`AGENTS.md` (the project's instructions, read by every tool), `CLAUDE.md` (one line that points Claude Code at it), `README.md`, `.gitignore`, `.env.example`, `docs/SESSION-LOG.md`, and empty `outputs/`, `archive/`, `assets/` and `scripts/` folders. It runs `git init` but makes no commit.
 
 ## What it leaves out on purpose
 

@@ -33,7 +33,7 @@ Do this in the main session, without a helper agent. You were there, so you know
    - Ideas: things worth trying that nobody has committed to.
    - Decisions: choices made and the reason.
    - Next: only what waits on a person or a date. Work you can do right now is not "Next"; do it.
-4. If anything said this session changes a rule or fact in `CLAUDE.md` or `docs/`, update it there too, so the fact lives in one place. Update the Status line in `CLAUDE.md`.
+4. If anything said this session changes a rule or fact in `AGENTS.md` or `docs/`, update it there too, so the fact lives in one place. Update the Status line in `AGENTS.md`.
 5. Tell the user what you wrote. Do not commit unless they ask.
 
 ## Why this exists

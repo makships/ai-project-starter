@@ -70,5 +70,5 @@ if command -v git >/dev/null 2>&1; then git -C "$target" init -q; fi
 echo "Created $target"
 echo "Next:"
 echo "  1. cd \"$target\" and start your AI tool there."
-echo "  2. Fill in the Status line in CLAUDE.md."
+echo "  2. Fill in the Status line in AGENTS.md."
 echo "  3. Make your first commit: git add -A && git commit -m \"docs: start project\""
