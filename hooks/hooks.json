@@ -1,0 +1,25 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|Bash",
+        "hooks": [
+          {"type": "command", "command": "python3 \"$HOME/.claude/hooks/starter/secret_guard.py\""}
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {"type": "command", "command": "python3 \"$HOME/.claude/hooks/starter/discard_guard.py\""}
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {"type": "command", "command": "python3 \"$HOME/.claude/hooks/starter/session_context.py\""}
+        ]
+      }
+    ]
+  }
+}

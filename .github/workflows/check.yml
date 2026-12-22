@@ -1,0 +1,29 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Scrub check (personal paths, denied names)
+        run: python3 ci/scrub_check.py
+      - name: Shell and Python syntax
+        run: |
+          bash -n install.sh uninstall.sh scripts/new-project.sh tests/*.sh
+          python3 -m py_compile hooks/*.py ci/*.py
+      - name: Hook tests
+        run: bash tests/test_hooks.sh
+      - name: Install test (temporary HOME)
+        run: bash tests/test_install.sh
+      - name: Worked diagram renders (SVG only; PNG needs a browser)
+        run: node skills/arch-diagram/render.mjs skills/arch-diagram/examples/notes-app.layout.mjs --out "$RUNNER_TEMP/diagram" --no-png

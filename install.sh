@@ -1,0 +1,162 @@
+#!/usr/bin/env bash
+# Install the starter kit into $HOME/.claude. No sudo, no network.
+# Usage: ./install.sh [--dry-run] [--force]
+set -euo pipefail
+
+DRY=0
+FORCE=0
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) DRY=1 ;;
+    --force) FORCE=1 ;;
+    -h|--help) echo "Usage: ./install.sh [--dry-run] [--force]"; exit 0 ;;
+    *) echo "Unknown option: $arg" >&2; exit 1 ;;
+  esac
+done
+
+SRC="$(cd "$(dirname "$0")" && pwd)"
+: "${HOME:?HOME is not set}"
+CLAUDE="$HOME/.claude"
+SETTINGS="$CLAUDE/settings.json"
+
+say() { printf '%s\n' "$*"; }
+need() {
+  if ! command -v "$1" >/dev/null 2>&1; then
+    say "Missing required tool: $1. Install it, then run this again." >&2
+    exit 1
+  fi
+}
+
+need python3
+need git
+if ! command -v node >/dev/null 2>&1; then
+  say "Note: node is not installed. Everything works except diagrams, which need it."
+fi
+
+[ "$DRY" = 1 ] && say "Dry run: nothing will be written."
+
+# Validate settings.json first, so we abort before copying anything.
+if [ -f "$SETTINGS" ] && ! python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$SETTINGS" 2>/dev/null; then
+  say "Abort: $SETTINGS is not valid JSON. Fix or move it, then run this again. Nothing was changed." >&2
+  exit 1
+fi
+
+INSTALLED=0
+SKIPPED=0
+SKIPPED_LIST=""
+
+# --- skills -----------------------------------------------------------------
+if [ -d "$SRC/skills" ]; then
+  for dir in "$SRC"/skills/*/; do
+    [ -d "$dir" ] || continue
+    name="$(basename "$dir")"
+    dest="$CLAUDE/skills/$name"
+    if [ -e "$dest" ] && [ ! -f "$dest/.starter-kit" ] && [ "$FORCE" != 1 ]; then
+      say "skip   skills/$name (already exists; use --force to replace)"
+      SKIPPED=$((SKIPPED + 1))
+      SKIPPED_LIST="$SKIPPED_LIST $name"
+      continue
+    fi
+    say "install skills/$name"
+    if [ "$DRY" != 1 ]; then
+      rm -rf "${dest:?}"
+      mkdir -p "$dest"
+      cp -R "$dir." "$dest/"
+      : > "$dest/.starter-kit"
+    fi
+    INSTALLED=$((INSTALLED + 1))
+  done
+fi
+
+# --- hooks ------------------------------------------------------------------
+HOOK_DEST="$CLAUDE/hooks/starter"
+say "install hooks -> $HOOK_DEST"
+if [ "$DRY" != 1 ]; then
+  rm -rf "${HOOK_DEST:?}"
+  mkdir -p "$HOOK_DEST"
+  for f in "$SRC"/hooks/*.py; do
+    [ -f "$f" ] && cp "$f" "$HOOK_DEST/"
+  done
+fi
+
+# --- templates and scripts --------------------------------------------------
+KIT_DEST="$CLAUDE/starter-kit"
+say "install templates and scripts -> $KIT_DEST"
+if [ "$DRY" != 1 ]; then
+  rm -rf "${KIT_DEST:?}"
+  mkdir -p "$KIT_DEST"
+  for d in templates scripts; do
+    if [ -d "$SRC/$d" ]; then
+      mkdir -p "$KIT_DEST/$d"
+      cp -R "$SRC/$d/." "$KIT_DEST/$d/"
+    fi
+  done
+  if [ -d "$KIT_DEST/scripts" ]; then
+    find "$KIT_DEST/scripts" -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod +x {} +
+  fi
+fi
+
+# --- settings.json merge ----------------------------------------------------
+STAMP="$(date +%Y%m%d%H%M%S)"
+python3 - "$SRC/hooks/hooks.json" "$SETTINGS" "$DRY" "$STAMP" <<'PY'
+import json, os, shutil, sys
+
+frag_path, settings_path, dry, stamp = sys.argv[1:5]
+dry = dry == "1"
+frag = json.load(open(frag_path))
+exists = os.path.isfile(settings_path)
+settings = json.load(open(settings_path)) if exists else {}
+if not isinstance(settings, dict):
+    sys.exit("settings.json is not a JSON object; aborting without writing")
+
+hooks = settings.setdefault("hooks", {})
+if not isinstance(hooks, dict):
+    sys.exit("settings.json 'hooks' is not an object; aborting without writing")
+
+def present(groups, command):
+    for g in groups:
+        for h in (g or {}).get("hooks", []) or []:
+            if (h or {}).get("command") == command:
+                return True
+    return False
+
+added = 0
+for event, groups in frag.get("hooks", {}).items():
+    existing = hooks.setdefault(event, [])
+    for g in groups:
+        for h in g.get("hooks", []):
+            if present(existing, h["command"]):
+                continue
+            entry = {k: v for k, v in g.items() if k != "hooks"}
+            entry["hooks"] = [h]
+            existing.append(entry)
+            added += 1
+
+if added == 0:
+    print("settings: hooks already present, no change")
+elif dry:
+    print("settings: would add %d hook entr%s to %s" % (added, "y" if added == 1 else "ies", settings_path))
+else:
+    os.makedirs(os.path.dirname(settings_path), exist_ok=True)
+    if exists:
+        backup = settings_path + ".bak-" + stamp
+        shutil.copy2(settings_path, backup)
+        print("settings: backup written to " + backup)
+    tmp = settings_path + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(settings, f, indent=2)
+        f.write("\n")
+    os.replace(tmp, settings_path)
+    print("settings: added %d hook entr%s" % (added, "y" if added == 1 else "ies"))
+PY
+
+# --- summary ----------------------------------------------------------------
+say ""
+if [ "$DRY" = 1 ]; then say "Dry run done. Nothing was written."; else say "Done."; fi
+say "Skills installed: $INSTALLED, skipped: $SKIPPED${SKIPPED_LIST:+ ($SKIPPED_LIST )}"
+say "Hooks: $HOOK_DEST"
+say "Kit files: $KIT_DEST"
+say "Your CLAUDE.md was not touched."
+say ""
+say "Next step:"
+say "  ~/.claude/starter-kit/scripts/new-project.sh my-first-project"

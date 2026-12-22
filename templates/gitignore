@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+assets/private/
+.DS_Store
+node_modules/
+__pycache__/
+.venv/

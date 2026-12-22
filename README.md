@@ -1,0 +1,134 @@
+# AI project starter
+
+A small kit for starting a personal project with an AI coding tool (Claude Code, Codex or Cursor). It gives every project the same folders, the same five rules and the same words, so you and the tool always know where things go.
+
+It is deliberately small: four skills, three hooks, one template. Install takes a few minutes.
+
+## What you need
+
+- A Mac or Linux machine with `git` and `python3` (both come with most systems).
+- An AI coding tool. The kit is built for Claude Code and also works with Codex and Cursor (see below).
+- Optional: Node.js and Google Chrome, only if you want to draw diagrams.
+
+## Install
+
+```bash
+git clone <this repo's address> ai-project-starter
+```
+
+```bash
+cd ai-project-starter && ./install.sh
+```
+
+The installer copies files into the `.claude` folder in your home directory. It does not overwrite anything you already have there: an existing skill with the same name is skipped, your own `CLAUDE.md` is never touched, and your settings file is backed up before three lines are added to it. To see what it would do without changing anything, run `./install.sh --dry-run`. To remove the kit, run `./uninstall.sh`.
+
+## Start your first project
+
+```bash
+~/.claude/starter-kit/scripts/new-project.sh my-first-project --description "What it is, in one line"
+```
+
+Then open the new folder in your AI tool. In Claude Code you can also just say "start a new project" and it runs the same script.
+
+You get this:
+
+| Path | What goes there |
+|---|---|
+| `CLAUDE.md` | The project's instructions. Your tool reads it at the start of every session. |
+| `AGENTS.md` | A pointer to the same instructions for Codex, Cursor and other tools. |
+| `docs/` | The canonical notes and decisions, updated in place. `docs/SESSION-LOG.md` is the running log. |
+| `outputs/` | Generated deliverables, named `Name-YYYY-MM-DD.ext`. |
+| `archive/` | Anything superseded. Move it here instead of deleting it. |
+| `assets/` | Inputs. `assets/private/` is ignored by git. |
+| `scripts/` | Code you run more than once. |
+
+## The five rules
+
+They are in every project's `CLAUDE.md`, each with its reason.
+
+1. **One canonical copy, many renders.** A fact lives once in `docs/`.
+2. **Verify before you say done.** Run it, and trust a check only after you have seen it fail once.
+3. **Secrets never go in files or chat.**
+4. **Ask before anything hard to undo.**
+5. **Commit messages say what changed**, in the imperative, with a scope.
+
+## What is in the kit
+
+**Skills** (plain Markdown instructions the tool reads when the task comes up):
+
+| Skill | Say this | What happens |
+|---|---|---|
+| `new-project` | "start a new project" | Creates the folders and files above. |
+| `wrap-up` | "wrap up" | Adds Shipped / Ideas / Decisions / Next to the session log, so the next session picks up the thread. |
+| `secrets` | anything about an API key or password | Keeps the value in your system keychain or environment, never in a file or the chat. |
+| `arch-diagram` | "draw the architecture" or "draw the process" | Draws a card-and-panel diagram from a layout file, and refuses to render one with overlapping or overflowing text. |
+
+**Hooks** (small checks that run automatically, in Claude Code only):
+
+| Hook | What it does | Turn it off for one command |
+|---|---|---|
+| Secret guard | Blocks a file write or command that contains something shaped like an API key. | `STARTER_ALLOW_SECRET=1` |
+| Discard guard | Blocks `git reset --hard` and similar commands while you have uncommitted work. | `STARTER_ALLOW_DISCARD=1` |
+| Session context | Shows the project name and your last log entry when a session starts. Never blocks. | n/a |
+
+Every skill and hook states why it exists and a `retire_when` condition: the point at which you should delete it.
+
+## The diagram standard
+
+One layout file per diagram; the engine draws it. The worked example is in `skills/arch-diagram/examples/`:
+
+![Example architecture diagram of a notes app](skills/arch-diagram/examples/notes-app.png)
+
+To render it yourself after installing:
+
+```bash
+node ~/.claude/skills/arch-diagram/render.mjs ~/.claude/skills/arch-diagram/examples/notes-app.layout.mjs --out .
+```
+
+Copy the example layout into your project, change the cards, and render again. The same engine draws process flows.
+
+## Codex and Cursor
+
+- The scaffold script and the diagram engine are ordinary programs. They work with any tool, or with none.
+- Each project's `AGENTS.md` tells the tool to read `CLAUDE.md` and the skill files, which are plain Markdown.
+- The three hooks run only in Claude Code. In other tools, rules 3 and 4 are yours to follow by hand.
+
+## Why so few rules
+
+This kit is cut down from a much larger personal setup. Two things learned there shaped it:
+
+- Every instruction a tool loads has a standing cost, and most of the value came from a handful of habits.
+- Adding more rules made the output worse, not better. So each rule here carries its reason, and each check carries the condition for removing it.
+
+The distinction that matters is craft versus ceremony. Craft catches a mistake every time you change something (verify, keep secrets out, one canonical copy). Ceremony runs on a schedule whether or not it helps. This kit keeps the craft.
+
+## Words used here
+
+- **Skill**: a Markdown file of instructions for one kind of task.
+- **Hook**: a small program the tool runs before or after an action. A hook that can stop the action is a gate.
+- **Canonical**: the one copy that is true. Everything else is rendered from it.
+- **Render**: a deliverable generated from the canonical copy (a PDF, a diagram, a page).
+- **Wrap**: the short log entry at the end of a session.
+
+## Credits
+
+The method (the folder convention, canonical-then-render, the wrap format, the diagram engine and its checks, gates with reasons) is Mohammed Ahmed's own. Four ideas are adapted from other people's public work, with thanks:
+
+- A `retire_when` condition on each rule, from [EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin).
+- A check that fails on personal paths, from [affaan-m/ECC](https://github.com/affaan-m/ECC).
+- Short skills with only a name and a description up front, from [anthropics/skills](https://github.com/anthropics/skills).
+- A skill that sets a project up, from [mattpocock/skills](https://github.com/mattpocock/skills).
+
+Technology logos in `skills/arch-diagram/logos/` are from Simple Icons (CC0); the marks belong to their owners.
+
+## For maintainers
+
+```bash
+python3 ci/scrub_check.py && bash tests/test_hooks.sh && bash tests/test_install.sh
+```
+
+The scrub check fails on any home path or denied name. Denied names are stored as hashes; add one with `python3 ci/scrub_check.py --add "name"`.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
